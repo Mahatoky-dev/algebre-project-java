@@ -1,6 +1,7 @@
 import java.util.ArrayList;
 
-public class Ensemble {
+
+public class  Ensemble {
 
     private String name;
     private ArrayList<Object> elements;
@@ -33,6 +34,7 @@ public class Ensemble {
     public void addElements(Object el) {
         this.elements.add(el);
     }
+
 
     public Ensemble union(Ensemble b) {
         Ensemble newEnsemble = new Ensemble(name + " union " + b.name);
@@ -74,19 +76,57 @@ public class Ensemble {
         return ensSoustrate;
     }
 
+    // ----- Teste foncion static
+    public static Ensemble soustrate(Ensemble a , Ensemble b) {
+        Ensemble result = new Ensemble("result");
+        ArrayList<Object> elementA = a.getElements();
+        ArrayList<Object> elementB = b.getElements();
+
+        for(Object ela : elementA) {
+            boolean elaIsInB = false;
+            for (Object elb : elementB) {
+                if(ela == elb) {
+                    elaIsInB = true;
+                }
+            }
+            if(!elaIsInB) {
+                result.addElements(ela);
+            }
+        }
+        return result;
+    }
+
     public Ensemble operationCartesienneBy(Ensemble b) {
         Ensemble ensSoustrate = new Ensemble("(" + name + " op cartz by " + b.getName() + ")");
+
         for (Object elA : elements) {
             for (Object elB : b.getElements()) {
-                // if (elA.getClass() == Ensemble.class) {
-                //     Ensemble a = ((Ensemble) elA);
-                //     a.addElements(elB);
-                // } else {
+                if (elA.getClass() == Ensemble.class && elB.getClass() != Ensemble.class) {
+                    Ensemble ea = ((Ensemble) elA);
+                    Ensemble sousEnsemble = new Ensemble("");
+                    sousEnsemble = sousEnsemble.union(ea);
+                    sousEnsemble.addElements(elB);
+                    ensSoustrate.addElements(sousEnsemble);
+                } else if (elA.getClass() != Ensemble.class && elB.getClass() == Ensemble.class) {
+                    Ensemble eb = ((Ensemble) elB);
+                    Ensemble sousEnsemble = new Ensemble("");
+                    sousEnsemble = sousEnsemble.union(eb);
+                    sousEnsemble.addElements(elA);
+                    ensSoustrate.addElements(sousEnsemble);
+                } else if (elA.getClass() == Ensemble.class && elB.getClass() == Ensemble.class) {
+                    Ensemble ea = ((Ensemble) elA);
+                    Ensemble eb = ((Ensemble) elB);
+                    Ensemble sousEnsemble = ea.operationCartesienneBy(eb);
+                    ensSoustrate.addElements(sousEnsemble);
+                } else if(elA.getClass() == Ensemble.class && elB.getClass() == Ensemble.class) {
+
+                }
+                 else {
                     Ensemble sousEnsemble = new Ensemble("");
                     sousEnsemble.addElements(elA);
                     sousEnsemble.addElements(elB);
                     ensSoustrate.addElements(sousEnsemble);
-                //}
+                }
 
             }
         }
