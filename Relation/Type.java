@@ -99,7 +99,7 @@ public class Type {
         return false;
     }
 
-    //verifier si un objet remplie toute les condition de ce type
+    // verifier si un objet remplie toute les condition de ce type
     public boolean isTypeOf(Object object) {
         return classIsValideFor(object) && sizeIsValideFor(object) && valueOfObjectIsOnTheValuesOfType(object);
     }
@@ -117,5 +117,77 @@ public class Type {
         typeString = typeString.concat("Values : ".concat(valuesPossible).concat("\n"));
 
         return typeString;
+    }
+
+    public Type union(Type other) {
+        if(other.getClass1() != this.class1) {
+            return this;
+        }
+        Integer size;
+        Integer secondSize;
+
+        if(this.size == null || 
+            this.size != null && other.size != null && this.size <= other.size) {
+            size = other.getSize();
+        } else {
+            size = this.size;
+        }
+
+        if(this.secondSize == null || 
+            this.secondSize != null && other.secondSize != null && this.secondSize <= other.secondSize) {
+            secondSize = other.getSecondSize();
+        } else {
+            secondSize = this.secondSize;
+        }
+
+        Type newType = new Type(class1, size, secondSize);
+        if(this.values != null) {
+            for (Object object : values) {
+                try {
+                    newType.addPossibleValues(object);
+                } catch (InvalideTypeOfOjbectExeption e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+        if(other.values != null) {
+            for (Object object : other.getValues()) {
+                try {
+                    newType.addPossibleValues(object);
+                } catch (InvalideTypeOfOjbectExeption e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+        return newType;
+
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o.getClass() != Type.class) {
+            return false;
+        }
+        Type other = (Type) o;
+        if (other.getClass1() == this.getClass1()) {
+            return true;
+        }
+        return false;
+    }
+
+    public Class<?> getClass1() {
+        return class1;
+    }
+
+    public Integer getSecondSize() {
+        return secondSize;
+    }
+
+    public Integer getSize() {
+        return size;
+    }
+
+    public ArrayList<Object> getValues() {
+        return values;
     }
 }

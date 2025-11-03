@@ -95,3 +95,17 @@
     Resulat :
         - Exeption si la taille est enfrait lors de l'ajout d'individu dans la relation
         - Exeption si le type entré dans l'individu n'est pas dons la liste des valeurs possible
+
+
+
+# ECRITURE DE CODE 
+- creation : 
+    - relations utiles
+    - domaines a mettre dans les relations
+    - type que le domaines peut prendre
+
+- ajout des :
+    - types dans chaque domaines coresp
+    - domaines dans chaque relation coresp
+
+- creation des individus

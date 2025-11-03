@@ -1,4 +1,8 @@
+import java.io.InvalidClassException;
 import java.util.ArrayList;
+
+import javax.management.InvalidAttributeValueException;
+import javax.naming.SizeLimitExceededException;
 
 import exeption.IncompatibleRelationExeption;
 import exeption.InvalideTypeOfIndividu;
@@ -27,19 +31,34 @@ public class Relation {
     }
 
     // add individu , return null
-    public void addIndividu(Individu individu) throws InvalideTypeOfIndividu {
+    public void addIndividu(Individu individu) throws InvalideTypeOfIndividu, InvalidClassException, SizeLimitExceededException, InvalidAttributeValueException {
         // verifier si les types de chaque atribut de l"individu est dans le domaine de
         // chaque column
-        ArrayList<Class<?>> typeOfAtrIndiv = individu.getAllTypeOfAtributs();
-        if (typeOfAtrIndiv.size() != atributDomaines.size()) {
+        ArrayList<Object> atributs = individu.getAtributs();
+        if (atributs.size() != atributDomaines.size()) {
             throw new InvalideTypeOfIndividu("Nb de column individu et column relation diferent");
         }
 
         // verifier si les type des elements correspende
-        for (int i = 0; i < typeOfAtrIndiv.size(); i++) {
-            if (!this.atributDomaines.get(i).contentType(typeOfAtrIndiv.get(i))) {
-                System.out.println("****" + typeOfAtrIndiv.get(i));
-                throw new InvalideTypeOfIndividu("Type of individu column : '" + i + "' invalide");
+        for (int i = 0; i < atributs.size(); i++) {
+            Domaine domaine = this.atributDomaines.get(i);
+            Object atribut = atributs.get(i);
+
+            //verifier si le dommaine peut contenier l'atribut
+            if(!domaine.canContaintObject(atribut)) {
+                try {
+                    domaine.check(atribut);
+                } catch (InvalidClassException e) {
+                    String msg = "La CLASSE de l'atribut n°" + i + " n'est pas celle definite dans le domaine.";
+                    throw new InvalidClassException(msg);
+                } catch (SizeLimitExceededException e) {
+                    String msg = "La TAILLE de l'atribut n°" + i + " n'est pas celle definite dans le domaine.";
+                    throw new SizeLimitExceededException(msg);
+                } catch (InvalidAttributeValueException e) {
+                    String msg = "La VALEUR de l'atribut n°" + i + " n'est pas celle definite dans le domaine.";
+                    throw new InvalidAttributeValueException(msg);
+                }
+                return;
             }
         }
 
@@ -129,7 +148,12 @@ public class Relation {
         relationUnion.getIndividus().addAll(this.individus);
         for (Individu idv : otherRelation.getIndividus()) {
             if (!relationUnion.content(idv)) {
-                relationUnion.addIndividu(idv);
+                try {
+                    relationUnion.addIndividu(idv);
+                } catch (InvalidClassException | SizeLimitExceededException | InvalidAttributeValueException
+                        | InvalideTypeOfIndividu e) {
+                    e.printStackTrace();
+                }
             }
         }
         return relationUnion;
@@ -171,7 +195,7 @@ public class Relation {
             if (otherRelation.content(indiv)) {
                 try {
                     newRelation.addIndividu(indiv);
-                } catch (InvalideTypeOfIndividu e) {
+                } catch (InvalideTypeOfIndividu | InvalidClassException | SizeLimitExceededException | InvalidAttributeValueException e) {
                     e.printStackTrace();
                 }
             }
@@ -191,7 +215,7 @@ public class Relation {
             if (!otherRelation.content(indiv)) {
                 try {
                     newRelation.addIndividu(indiv);
-                } catch (InvalideTypeOfIndividu e) {
+                } catch (InvalideTypeOfIndividu | InvalidClassException | SizeLimitExceededException | InvalidAttributeValueException e) {
                     e.printStackTrace();
                 }
             }
@@ -226,7 +250,7 @@ public class Relation {
                 Individu unionIndiv = indv.union(otherIndiv);
                 try {
                     newRelation.addIndividu(unionIndiv);
-                } catch (InvalideTypeOfIndividu e) {
+                } catch (InvalideTypeOfIndividu | InvalidClassException | SizeLimitExceededException | InvalidAttributeValueException e) {
                     e.printStackTrace();
                 }
             }
